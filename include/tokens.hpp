@@ -12,6 +12,7 @@
 
 #include <parser.hpp>
 
+
 class DocumentTokenize {
 private:
     std::vector<std::string> tokens_title;

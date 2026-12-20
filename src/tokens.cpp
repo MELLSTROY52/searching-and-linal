@@ -24,7 +24,6 @@ DocumentTokenize::DocumentTokenize(
 
 
 
-
 DocumentTokenize DocumentTokenize::tokenizeDoc(const Document &doc) {
 
         std::vector<std::string> tokens_title_;
@@ -46,14 +45,6 @@ DocumentTokenize DocumentTokenize::tokenizeDoc(const Document &doc) {
         while (ss2 >> words_for_stream2) {
             tokens_content_.push_back(words_for_stream2);
         }
-
-        for ( std::size_t i = 0; i <tokens_title_.size(); i++){
-            word_counts_[tokens_title_[i]]++;
-        } 
-
-        for ( std::size_t i = 0; i <tokens_content_.size(); i++){
-            word_counts_[tokens_content_[i]]++;
-        } 
 
         DocumentTokenize doc_tok(
             std::move(tokens_title_),

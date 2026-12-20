@@ -6,19 +6,15 @@
 #include <utility>
 #include <spellchecker.hpp>
 
-void Vocabulary::build_vocabulary(const std::vector<DocumentTokenize> &docs){
-    for ( std::size_t i = 0; i < docs.size(); i++){
-        for ( std::size_t j = 0; j < docs[i].get_tokensContent().size(); j++){
-            vocab[docs[i].get_tokensContent()[j]]++;
+void Vocabulary::build_vocabulary(const std::vector<DocumentTokenize>& docs) {
+    for (const auto& doc : docs) {
+        for (const auto& [word, count] : doc.get_word_counts()) {
+            vocab[word] += count;
         }
     }
-    for ( std::size_t i = 0; i < docs.size(); i++){
-        for ( std::size_t j = 0; j < docs[i].get_tokensTitle().size(); j++){
-            vocab[docs[i].get_tokensTitle()[j]]++;
-        }
-    }
-
 }
+
+
 bool Vocabulary::contains(const std::string& word) const {
     if  (vocab.find(word) != vocab.end()){
         return true;
