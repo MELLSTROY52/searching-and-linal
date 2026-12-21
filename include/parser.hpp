@@ -14,7 +14,7 @@ namespace fs = std::filesystem;
 
 class Document {
 private:
-    std::string title;
+    std::string tiщtle;
     std::string content;
     std::string source_file;
 

@@ -1,0 +1,9 @@
+{
+  "scheme": "hash-word-char3",
+  "dim": 512,
+  "ngram": 3,
+  "hash": "fnv1a64",
+  "metric": "inner_product",
+  "normalized": true,
+  "faiss_version": "1.16.0"
+}

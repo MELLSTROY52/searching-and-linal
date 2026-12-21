@@ -1,5 +1,6 @@
 add_library(search_engine STATIC
     embedding.cpp
+    faiss_store.cpp
     parser.cpp
     spellchecker.cpp
     advanced_spellchecker.cpp
@@ -22,4 +23,5 @@ target_link_libraries(search_engine
         nlohmann_json::nlohmann_json
         OpenXLSX::OpenXLSX
         rapidfuzz::rapidfuzz
+        faiss
 )
