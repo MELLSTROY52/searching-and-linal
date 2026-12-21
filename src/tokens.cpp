@@ -78,25 +78,38 @@ void DocumentTokenize::normalize_DocumentTokenize() {
 
 
 void DocumentTokenize::remove_other_signs_DocumentTokenize() {
-    for ( std::size_t i = 0; i < tokens_title.size(); i++){
-        for ( std::size_t j = 0; j < tokens_title[i].size();){
-            if(!std::isalpha(static_cast<unsigned char>(tokens_title[i][j]))){
-                tokens_title[i].erase(j , 1);
-            } else{
-                j++;
-            }
-        }
-    }
 
-    for ( std::size_t i = 0; i < tokens_content.size(); i++){
-        for ( std::size_t j = 0; j < tokens_content[i].size();){
-            if(!std::isalpha(static_cast<unsigned char>(tokens_content[i][j]))){
-                tokens_content[i].erase(j , 1);
-            } else{
-                j++;
+    auto clean_tokens = [](std::vector<std::string>& tokens) {
+        std::vector<std::string> new_tokens;
+        new_tokens.reserve(tokens.size());
+
+        for (const auto& token : tokens) {
+            std::string word;
+            for (unsigned char c : token) {
+
+                if (c == '\'') {
+                    continue;
+                }
+
+                if (std::isalnum(c)) {
+                    word += static_cast<char>(c);
+                }
+                else if (!word.empty()) {
+                    new_tokens.push_back(word);
+                    word.clear();
+                }
+            }
+
+            if (!word.empty()) {
+                new_tokens.push_back(word);
             }
         }
-    } 
+
+        tokens = std::move(new_tokens);
+    };
+
+    clean_tokens(tokens_title);
+    clean_tokens(tokens_content);
 }
 
 

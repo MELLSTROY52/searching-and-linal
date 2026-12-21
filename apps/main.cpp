@@ -4,10 +4,11 @@
 #include <memory>
 #include <filesystem>
 #include <sstream>
-
+#include <unordered_set>
 #include <iomanip>
 #include <algorithm>
-
+#include "faiss_store.hpp"
+#include "embedding.hpp"
 #include "parser.hpp"
 #include "tokens.hpp"
 #include "spellchecker.hpp"
@@ -28,29 +29,51 @@ int main(int argc, char* argv[]) {
     std::size_t top_k = 0;
     std::vector<std::string> files;
     std::string raw_query;
+    std::string index_path;
 
 for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
 
-    if (arg == "--docs") {
-        if (++i >= argc) return 1;
-        files.push_back(argv[i]);
+if (arg == "--docs") {
+
+    if (i + 1 >= argc ||
+        std::string(argv[i + 1]).rfind("--", 0) == 0) {
+
+        std::cerr << "error: --docs requires files\n";
+        return 1;
     }
+
+    while (i + 1 < argc &&
+           std::string(argv[i + 1]).rfind("--", 0) != 0) {
+
+        files.push_back(argv[++i]);
+    }
+}
     else if (arg == "--query") {
         if (++i >= argc) return 1;
         raw_query = argv[i];
     }
-    else if (arg == "--top") {
-        if (++i >= argc) return 1;
+else if (arg == "--top") {
+    if (++i >= argc) return 1;
 
-        try {
-            top_k = std::stoi(argv[i]);
-            if (top_k == 0) return 1;
-        }
-        catch (...) {
+    try {
+        top_k = std::stoi(argv[i]);
+
+        if (top_k <= 0) {
+            std::cerr << "Invalid top value\n";
             return 1;
         }
     }
+    catch (const std::exception&) {
+        std::cerr << "Invalid top value\n";
+        return 1;
+    }
+}
+    else if (arg == "--index") {
+    if (++i >= argc) return 1;
+
+    index_path = argv[i];
+}
     else {
         std::cerr << "Неизвестный параметр: " << arg << '\n';
         return 1;
@@ -62,7 +85,17 @@ for (int i = 1; i < argc; ++i) {
 }
 
 std::vector<Document> docs;
+std::unique_ptr<store::FaissStore> faiss_store;
+    if (!index_path.empty()) {
+    faiss_store = std::make_unique<store::FaissStore>(index_path);
 
+    for (const auto& doc : faiss_store->documents()) {
+        Document document(doc.title, doc.content);
+        document.set_source_file(doc.file);
+
+        docs.push_back(std::move(document));
+    }
+}
 
     for (const auto& file : files) {
     fs::path path(file);
@@ -151,13 +184,37 @@ std::cout << "Lambda trigram: "
 std::cout << "\n============================================\n";
 
 std::vector<std::string> final_query;
+std::unordered_set<std::string> unique_words;
 
 std::istringstream stream(corrected_query);
 std::string word;
 
 while (stream >> word) {
-    final_query.push_back(word);
+
+    if (unique_words.insert(word).second) {
+        final_query.push_back(word);
+    }
 }
+
+
+if (faiss_store) {
+    std::vector<float> query_vector = emb::embed(corrected_query);
+
+    int k = top_k == 0 ? 10 : top_k;
+
+    auto hits = faiss_store->search(query_vector, k);
+
+    for (const auto& hit : hits) {
+        std::cout << hit.doc->file << '\n';
+        std::cout << hit.doc->title << '\n';
+        std::cout << "Similarity: " << hit.score << '\n';
+        std::cout << '\n';
+    }
+
+    return 0;
+}
+
+
 
 Relevance_Counter::most_suit_docs(tokenized_docs, final_query);
 Relevance_Counter::remove_zero_docs(tokenized_docs, final_query);
@@ -176,6 +233,7 @@ if (corrected_query != raw_query) {
 }
 
 std::size_t result_number = 1;
+
 
 for (const auto& doc : tokenized_docs) {
 
