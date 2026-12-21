@@ -7,6 +7,7 @@
 #include <rapidcsv.h>
 #include <OpenXLSX.hpp>
 #include <utility>
+#include <sstream>
 
 using json = nlohmann::json;
 namespace fs = std::filesystem;
@@ -82,28 +83,55 @@ std::vector<Document> Reader_for_CSV::read(const std::filesystem::path& path) co
     return docs;
 }
 
+
 std::vector<Document> Reader_for_XL::read(const std::filesystem::path& path) const {
 
     if (!fs::exists(path)) {
-        throw std::runtime_error("не сущестует фаайла  " + path.string());
+        throw std::runtime_error(
+            "не существует такого файла: " + path.string()
+        );
     }
 
     std::vector<Document> docs;
 
     OpenXLSX::XLDocument file;
-
     file.open(path.string());
 
     OpenXLSX::XLWorkbook workbook = file.workbook();
-    OpenXLSX::XLWorksheet sheet = workbook.worksheet("Sheet1");
+    OpenXLSX::XLWorksheet sheet = workbook.worksheet(1);
 
+    int title_col = 0;
+    int content_col = 0;
+
+    for (int col = 1; col <= sheet.columnCount(); col++) {
+
+        auto cell = sheet.cell(1, col);
+
+        if (cell.value().type() != OpenXLSX::XLValueType::String) {
+            continue;
+        }
+
+        std::string header = cell.getString();
+
+        if (header == "title") {
+            title_col = col;
+        }
+        else if (header == "content") {
+            content_col = col;
+        }
+    }
+    if (title_col == 0 || content_col == 0) {
+        throw std::runtime_error("скиньте нормальные таблицы");
+    }
 
     for (auto row = 2u; row <= sheet.rowCount(); row++) {
+
         Document doc(
-            sheet.cell(row, 1).getString(),
-            sheet.cell(row, 2).getString()
+            sheet.cell(row, title_col).getString(),
+            sheet.cell(row, content_col).getString()
         );
-        docs.push_back(doc);
+
+        docs.push_back(std::move(doc));
     }
 
     file.close();

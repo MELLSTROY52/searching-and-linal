@@ -44,3 +44,11 @@ void Relevance_Counter::remove_zero_docs(std::vector<DocumentTokenize>& all_docs
         }
     }
 }
+
+inline auto sorting = [](const DocumentTokenize& a , const DocumentTokenize& b){
+        return  a.get_tokensContent().size() > b.get_tokensContent().size();
+};
+
+void sortDocuments(std::vector<DocumentTokenize>& docs){
+    std::sort(docs.begin(), docs.end() , sorting);
+}

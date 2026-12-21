@@ -128,7 +128,8 @@ Vocabulary vocabulary;
 vocabulary.build_vocabulary(tokenized_docs);
 
 NgramLanguageModel language_model(vocabulary.get_Vocabulary());
-// обучение моедли каждый 5 документ откалывается для обучения лябмды остальыне используется для получения веротянтсетй
+
+
 std::vector<DocumentTokenize> train_docs;
 std::vector<std::string> heldout_tokens;
 for (std::size_t i = 0; i < tokenized_docs.size(); i++) {
