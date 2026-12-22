@@ -121,15 +121,15 @@ void DocumentTokenize::process() {
 
     word_counts.clear();
 
-    for (const auto& word : tokens_title) {
-        if (!word.empty())
-            word_counts[word]++;
-    }
-
-    //for (const auto& word : tokens_content) {
+    //for (const auto& word : tokens_title) {
     //    if (!word.empty())
     //        word_counts[word]++;
     //}
+
+    for (const auto& word : tokens_content) {
+       if (!word.empty())
+          word_counts[word]++;
+    }
 }
 
 std::vector<DocumentTokenize> Tokenizator::tokenize(){

@@ -22,10 +22,33 @@ openmp
 
 как собрать проект
 склонируйте репозиторий вместе с подмодулями и запустите сборку через cmake
-git clone recurse submodules github com mellstroy52 searching and linal git
-cd searching and linal
-cmake s b build dcmake build type release
-cmake build build j 4
+git clone --recurse-submodules https://github.com/MELLSTROY52/searching-and-linal.git
+cd searching-and-linal
+cmake -S . -B build
+
+cmake --build build -j 4
 
 
+примеры использования 
+./build/apps/main --docs data/science.csv data/technology.xlsx data/stories.json --query "quartz" --top 3
 
+./build/apps/main --docs data/car_vs_cat.csv --index index --query "i feed a car" --top 6
+
+вот все 
+git clone --recurse-submodules https://github.com/MELLSTROY52/searching-and-linal.git
+cd searching-and-linal
+cmake -S . -B build
+cmake --build build -j 4
+
+какк пересобрать проект
+
+Для добавления нового формата необходимо:
+В файле parser.hpp создать новый класс, наследующийся от DocumentReader
+В файле parser.cpp реализовать метод read, который считывает файл и преобразует его содержимое в объекты Document
+В файле main.cpp добавить проверку расширения нового формата и создание соответствующего парсера
+Пересобрать проект
+
+else if (ext == ".txt") {
+    reader = std::make_unique<Reader_for_txt>();
+}
+в качяестве примера для txt

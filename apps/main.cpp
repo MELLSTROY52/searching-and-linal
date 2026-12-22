@@ -37,8 +37,7 @@ for (int i = 1; i < argc; ++i) {
 
     if (arg == "--docs") {
 
-        if (i + 1 >= argc ||
-            std::string(argv[i + 1]).rfind("--", 0) == 0) {
+        if (i + 1 >= argc || std::string(argv[i + 1]).rfind("--", 0) == 0) {
 
             std::cerr << "укажите файлы документов\n";
             return 1;
@@ -53,8 +52,7 @@ for (int i = 1; i < argc; ++i) {
 
     else if (arg == "--query") {
 
-        if (++i >= argc ||
-            std::string(argv[i]).rfind("--", 0) == 0) {
+        if (++i >= argc || std::string(argv[i]).rfind("--", 0) == 0) {
 
             std::cerr << "укажите поисковый запрос\n";
             return 1;
@@ -123,7 +121,9 @@ for (int i = 1; i < argc; ++i) {
 }
 
 std::vector<Document> docs;
+
 std::unique_ptr<store::FaissStore> faiss_store;
+
     if (!index_path.empty()) {
     faiss_store = std::make_unique<store::FaissStore>(index_path);
 
@@ -135,7 +135,8 @@ std::unique_ptr<store::FaissStore> faiss_store;
     }
 }
 
-    for (const auto& file : files) {
+
+for (const auto& file : files) {
     fs::path path(file);
     std::string ext = path.extension().string();
 
@@ -159,6 +160,7 @@ std::unique_ptr<store::FaissStore> faiss_store;
     docs.push_back(doc);
 }
 }
+
 Tokenizator tokenizator(docs);
 std::vector<DocumentTokenize> tokenized_docs = tokenizator.tokenize();
 
@@ -199,7 +201,7 @@ Advanced_choice advanced_choice(vocabulary);
 
 auto candidates = advanced_choice.most_suitable_candidates_from_lenven(query);
 
-std::string corrected_query =advanced_choice.the_best_choice_from_candidates(
+std::string corrected_query = advanced_choice.the_best_choice_from_candidates(
         candidates,
         interpolation,
         language_model,
@@ -236,6 +238,8 @@ while (stream >> word) {
 }
 
 
+std::cout << std::fixed << std::setprecision(2);
+
 if (faiss_store) {
     std::vector<float> query_vector = emb::embed(corrected_query);
 
@@ -264,7 +268,8 @@ if (top_k != 0 && tokenized_docs.size() > top_k) {
         tokenized_docs.end()
     );
 }
-std::cout << std::fixed << std::setprecision(2);
+
+
 
 if (corrected_query != raw_query) {
     std::cout << "corrected: " << raw_query
