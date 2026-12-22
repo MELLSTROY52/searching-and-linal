@@ -22,65 +22,103 @@ namespace fs = std::filesystem;
 int main(int argc, char* argv[]) {
 
     if (argc < 3) {
-        std::cerr << "Недостатнчо переданных параметров";
+        std::cerr << "недостатнчо переданных параметров";
         return 1;
     }
 
-    std::size_t top_k = 0;
-    std::vector<std::string> files;
-    std::string raw_query;
-    std::string index_path;
+int top_k = 0;
+std::vector<std::string> files;
+std::string raw_query;
+std::string index_path;
+std::string dump_path;
 
 for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
 
-if (arg == "--docs") {
+    if (arg == "--docs") {
 
-    if (i + 1 >= argc ||
-        std::string(argv[i + 1]).rfind("--", 0) == 0) {
+        if (i + 1 >= argc ||
+            std::string(argv[i + 1]).rfind("--", 0) == 0) {
 
-        std::cerr << "error: --docs requires files\n";
-        return 1;
+            std::cerr << "укажите файлы документов\n";
+            return 1;
+        }
+
+        while (i + 1 < argc &&
+               std::string(argv[i + 1]).rfind("--", 0) != 0) {
+
+            files.push_back(argv[++i]);
+        }
     }
 
-    while (i + 1 < argc &&
-           std::string(argv[i + 1]).rfind("--", 0) != 0) {
-
-        files.push_back(argv[++i]);
-    }
-}
     else if (arg == "--query") {
-        if (++i >= argc) return 1;
+
+        if (++i >= argc ||
+            std::string(argv[i]).rfind("--", 0) == 0) {
+
+            std::cerr << "укажите поисковый запрос\n";
+            return 1;
+        }
+
         raw_query = argv[i];
     }
-else if (arg == "--top") {
-    if (++i >= argc) return 1;
 
-    try {
-        top_k = std::stoi(argv[i]);
+    else if (arg == "--top") {
 
-        if (top_k <= 0) {
-            std::cerr << "Invalid top value\n";
+        if (++i >= argc) {
+            std::cerr << "укажите значение --top\n";
+            return 1;
+        }
+
+        try {
+            std::string value = argv[i];
+            std::size_t pos = 0;
+
+            top_k = std::stoi(value, &pos);
+
+            if (top_k <= 0 || pos != value.size()) {
+                std::cerr << "неправильное значение --top\n";
+                return 1;
+            }
+        }
+        catch (const std::exception&) {
+            std::cerr << "неправильное значения --top\n";
             return 1;
         }
     }
-    catch (const std::exception&) {
-        std::cerr << "Invalid top value\n";
-        return 1;
-    }
-}
-    else if (arg == "--index") {
-    if (++i >= argc) return 1;
 
-    index_path = argv[i];
-}
+    else if (arg == "--index") {
+
+        if (++i >= argc ||
+            std::string(argv[i]).rfind("--", 0) == 0) {
+
+            std::cerr << "дайте пусть к индексу\n";
+            return 1;
+        }
+
+        index_path = argv[i];
+    }
+
+    else if (arg == "--dump") {
+
+        if (++i >= argc ||
+            std::string(argv[i]).rfind("--", 0) == 0) {
+
+            std::cerr << "какой файл нужен \n";
+            return 1;
+        }
+
+        dump_path = argv[i];
+    }
+
     else {
-        std::cerr << "Неизвестный параметр: " << arg << '\n';
+        std::cerr << "ошибка незисвтеного парамтера: "
+                  << arg << '\n';
         return 1;
     }
 }
     if (files.empty() || raw_query.empty()) {
-    std::cerr << "Укажите документы и поисковый запрос";
+    std::cerr << "укжаите документы и запрос";
     return 1;
 }
 
@@ -110,7 +148,7 @@ std::unique_ptr<store::FaissStore> faiss_store;
     else if (ext == ".xlsx" || ext == ".xls")
         reader = std::make_unique<Reader_for_XL>();
     else {
-        std::cerr << "Неподдерживаемый формат: " << file << '\n';
+        std::cerr << "неподдерживаемый формат: " << file << '\n';
         return 1;
     }
 

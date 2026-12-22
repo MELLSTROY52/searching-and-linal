@@ -13,10 +13,6 @@ class Interpolation {
     double responsibility_bigram = 0.0;
     double responsibility_trigram = 0.0;
 
-    double sum_unigram = 0.0;
-    double sum_bigram = 0.0;
-    double sum_trigram = 0.0;
-
     double old_lamda_for_unigram;
     double old_lamda_for_bigram;
     double old_lamda_for_trigram;
